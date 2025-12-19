@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice-First Multilingual Government AI Agent</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(180deg, #eef2f3, #d9e2ec);
+}
+
+/* ================= HEADER ================= */
+header {
+    background: linear-gradient(90deg, #ff9933, #ffffff, #138808);
+    padding: 12px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+header h1 {
+    font-size: 20px;
+    margin: 0;
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.govt-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.chakra {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #1a4fa3;
+    border-radius: 50%;
+    position: relative;
+    animation: spin 6s linear infinite;
+}
+
+.chakra::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 2px dashed #1a4fa3;
+    border-radius: 50%;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ================= MAIN ================= */
+main {
+    display: flex;
+    justify-content: center;
+    padding: 40px 15px;
+}
+
+.card {
+    background: #ffffff;
+    width: 650px;
+    max-width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    padding: 30px;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* ================= INPUT ================= */
+.input-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+button {
+    background: linear-gradient(135deg, #1a4fa3, #163e7a);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+}
+
+/* ================= CHAT SECTIONS ================= */
+.section {
+    background: #f6f9fc;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border-left: 6px solid #1a4fa3;
+    animation: slideFade 0.4s ease;
+}
+
+@keyframes slideFade {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.text {
+    font-size: 15px;
+    color: #222;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="govt-badge">
+        <div class="chakra"></div>
+        <span>Government of India</span>
+    </div>
+    <h1>🇮🇳 AI Welfare Scheme Assistant</h1>
+</header>
+
+<main>
+    <div class="card">
+        <div class="subtitle">
+            Voice-First • Multilingual • Agentic AI for Public Welfare
+        </div>
+
+        <div class="input-area">
+            <input id="userInput" placeholder="Type here (Language / Name / Age / Income / Category)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+        <div class="section">
+            <div class="label">Citizen Input</div>
+            <div class="text" id="userText">—</div>
+        </div>
+
+        <div class="section">
+            <div class="label">AI Agent Response</div>
+            <div class="text" id="botText">—</div>
+        </div>
+
+        <footer>
+            Digital India • e-Governance • Engineering Capstone Project
+        </footer>
+    </div>
+</main>
+
+<script>
+function speak(text, lang) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang || "en";
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+}
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    document.getElementById("userText").innerText = text;
+    input.value = "";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("botText").innerText = data.native;
+        speak(data.native, data.lang);
+    })
+    .catch(() => {
+        document.getElementById("botText").innerText = "⚠ System error. Please try again.";
+    });
+}
+</script>
+
+</body>
+</html>
